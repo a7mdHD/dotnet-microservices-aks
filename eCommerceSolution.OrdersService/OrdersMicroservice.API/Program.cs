@@ -1,0 +1,60 @@
+using eCommerce.OrderMicroservice.API.Middleware;
+using eCommerce.OrderMicroservice.BusinessLogicLayer;
+using eCommerce.OrderMicroservice.DataAccessLayer;
+using FluentValidation.AspNetCore;
+using Microsoft.OpenApi;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDataAccessLayer(builder.Configuration);
+builder.Services.AddBusinessLogicLayer();
+
+builder.Services.AddFluentValidationAutoValidation();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Orders API",
+        Version = "v1"
+    });
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(builder =>
+    {
+        builder.WithOrigins("http://localhost:4200")
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
+
+builder.Services.AddControllers();
+
+var app = builder.Build();
+
+app.UseCustomExceptionHandler();
+
+app.UseRouting();
+
+app.UseSwagger();
+
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "eCommerce Orders Service API V1");
+    c.RoutePrefix = string.Empty; // Set Swagger UI at the root URL
+});
+
+app.UseCors();
+
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+
+app.Run();
