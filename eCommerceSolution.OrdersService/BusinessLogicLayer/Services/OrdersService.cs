@@ -41,6 +41,8 @@ public class OrdersService(IOrdersRepository ordersRepository,
             throw new ArgumentException(errors);
         }
 
+        List<ProductDTO?> products = [];
+
         foreach (OrderItemAddRequest orderItemAddRequest in orderAddRequest.OrderItems)
         {
             ValidationResult orderItemAddRequestValidationResult = await _orderItemAddRequestValidator.ValidateAsync(orderItemAddRequest);
@@ -53,6 +55,8 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
             ProductDTO? product = await _productsMicroserviceClient.GetProductByProductID(orderItemAddRequest.ProductID) ??
                 throw new ArgumentException("Invalid Product ID");
+
+            products.Add(product);
         }
 
         UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderAddRequest.UserID) ??
@@ -72,6 +76,21 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
         OrderResponse addedOrderResponse = _mapper.Map<OrderResponse>(addedOrder);
 
+        if (addedOrderResponse != null)
+        {
+            foreach (OrderItemResponse orderItemResponse in addedOrderResponse.OrderItems)
+            {
+                ProductDTO? productDTO = products.FirstOrDefault(temp => temp?.ProductID == orderItemResponse.ProductID);
+
+                if (productDTO == null)
+                    continue;
+
+                _mapper.Map<ProductDTO, OrderItemResponse>(productDTO, orderItemResponse);
+            }
+
+            _mapper.Map<UserDTO, OrderResponse>(user, addedOrderResponse);
+        }
+
         return addedOrderResponse;
     }
 
@@ -88,6 +107,8 @@ public class OrdersService(IOrdersRepository ordersRepository,
             throw new ArgumentException(errors);
         }
 
+        List<ProductDTO?> products = [];
+
         foreach (OrderItemUpdateRequest orderItemUpdateRequest in orderUpdateRequest.OrderItems)
         {
             ValidationResult orderItemUpdateRequestValidationResult = await _orderItemUpdateRequestValidator.ValidateAsync(orderItemUpdateRequest);
@@ -100,6 +121,8 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
             ProductDTO? product = await _productsMicroserviceClient.GetProductByProductID(orderItemUpdateRequest.ProductID) ??
                 throw new ArgumentException("Invalid Product ID");
+
+            products.Add(product);
         }
 
         UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderUpdateRequest.UserID) ??
@@ -119,6 +142,21 @@ public class OrdersService(IOrdersRepository ordersRepository,
         }
 
         OrderResponse updatedOrderResponse = _mapper.Map<OrderResponse>(updatedOrder);
+
+        if (updatedOrderResponse != null)
+        {
+            foreach (OrderItemResponse orderItemResponse in updatedOrderResponse.OrderItems)
+            {
+                ProductDTO? productDTO = products.FirstOrDefault(temp => temp?.ProductID == orderItemResponse.ProductID);
+
+                if (productDTO == null)
+                    continue;
+
+                _mapper.Map<ProductDTO, OrderItemResponse>(productDTO, orderItemResponse);
+            }
+
+            _mapper.Map<UserDTO, OrderResponse>(user, updatedOrderResponse);
+        }
 
         return updatedOrderResponse;
     }
@@ -147,6 +185,27 @@ public class OrdersService(IOrdersRepository ordersRepository,
             return null;
 
         OrderResponse orderResponse = _mapper.Map<OrderResponse>(order);
+
+
+        if (orderResponse != null)
+        {
+            foreach (OrderItemResponse orderItemResponse in orderResponse.OrderItems)
+            {
+                ProductDTO? productDTO = await _productsMicroserviceClient.GetProductByProductID(orderItemResponse.ProductID);
+
+                if (productDTO == null)
+                    continue;
+
+                _mapper.Map<ProductDTO, OrderItemResponse>(productDTO, orderItemResponse);
+            }
+
+            UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderResponse.UserID);
+            if (user != null)
+            {
+                _mapper.Map<UserDTO, OrderResponse>(user, orderResponse);
+            }
+        }
+
         return orderResponse;
     }
 
@@ -157,6 +216,29 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
 
         IEnumerable<OrderResponse?> orderResponses = _mapper.Map<IEnumerable<OrderResponse>>(orders);
+
+        foreach (OrderResponse? orderResponse in orderResponses)
+        {
+            if (orderResponse == null)
+                continue;
+
+            foreach (OrderItemResponse orderItemResponse in orderResponse.OrderItems)
+            {
+                ProductDTO? productDTO = await _productsMicroserviceClient.GetProductByProductID(orderItemResponse.ProductID);
+
+                if (productDTO == null)
+                    continue;
+
+                _mapper.Map<ProductDTO, OrderItemResponse>(productDTO, orderItemResponse);
+            }
+
+            UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderResponse.UserID);
+            if (user != null)
+            {
+                _mapper.Map<UserDTO, OrderResponse>(user, orderResponse);
+            }
+        }
+
         return [.. orderResponses];
     }
 
@@ -167,6 +249,30 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
 
         IEnumerable<OrderResponse?> orderResponses = _mapper.Map<IEnumerable<OrderResponse>>(orders);
+
+        foreach (OrderResponse? orderResponse in orderResponses)
+        {
+            if (orderResponse == null)
+                continue;
+
+            foreach (OrderItemResponse orderItemResponse in orderResponse.OrderItems)
+            {
+                ProductDTO? productDTO = await _productsMicroserviceClient.GetProductByProductID(orderItemResponse.ProductID);
+
+                if (productDTO == null)
+                    continue;
+
+                _mapper.Map<ProductDTO, OrderItemResponse>(productDTO, orderItemResponse);
+            }
+
+            UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderResponse.UserID);
+            if (user != null)
+            {
+                _mapper.Map<UserDTO, OrderResponse>(user, orderResponse);
+            }
+        }
+
+
         return [.. orderResponses];
     }
 

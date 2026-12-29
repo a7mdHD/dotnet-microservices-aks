@@ -11,9 +11,7 @@ public class OrderItemToOrderItemResponseMappingProfile : Profile
     CreateMap<OrderItem, OrderItemResponse>()
       .ForMember(dest => dest.ProductID, opt => opt.MapFrom(src => src.ProductID))
       .ForMember(dest => dest.UnitPrice, opt => opt.MapFrom(src => Math.Round(src.UnitPrice, 2, MidpointRounding.AwayFromZero)))
-      .ForCtorParam(nameof(OrderItemResponse.UnitPrice), opt => opt.MapFrom(src => Math.Round(src.UnitPrice, 2, MidpointRounding.AwayFromZero)))
       .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity))
-      .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Math.Round(src.TotalPrice, 2, MidpointRounding.AwayFromZero)))
-      .ForCtorParam(nameof(OrderItemResponse.TotalPrice), opt => opt.MapFrom(src => Math.Round(src.TotalPrice, 2, MidpointRounding.AwayFromZero)));
+      .ForMember(dest => dest.TotalPrice, opt => opt.MapFrom(src => Math.Round(src.TotalPrice, 2, MidpointRounding.AwayFromZero)));
   }
 }
