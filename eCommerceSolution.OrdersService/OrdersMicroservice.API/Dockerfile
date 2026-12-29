@@ -32,4 +32,6 @@ ENV MONGODB_HOST=localhost
 ENV MONGODB_PORT=27017
 ENV UsersMicroserviceUrl=localhost
 ENV UsersMicroservicePort=9090
+ENV ProductsMicroserviceUrl=localhost
+ENV ProductsMicroservicePort=8080
 ENTRYPOINT ["dotnet", "OrdersMicroservice.API.dll"]

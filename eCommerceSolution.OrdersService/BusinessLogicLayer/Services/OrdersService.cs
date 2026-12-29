@@ -16,13 +16,15 @@ public class OrdersService(IOrdersRepository ordersRepository,
     IValidator<OrderItemAddRequest> orderItemAddRequestValidator,
     IValidator<OrderUpdateRequest> orderUpdateRequestValidator,
     IValidator<OrderItemUpdateRequest> orderItemUpdateRequestValidator,
-    UsersMicroserviceClient usersMicroserviceClient) : IOrdersService
+    UsersMicroserviceClient usersMicroserviceClient,
+    ProductsMicroserviceClient productsMicroserviceClient) : IOrdersService
 {
     private readonly IValidator<OrderAddRequest> _orderAddRequestValidator = orderAddRequestValidator;
     private readonly IValidator<OrderItemAddRequest> _orderItemAddRequestValidator = orderItemAddRequestValidator;
     private readonly IValidator<OrderUpdateRequest> _orderUpdateRequestValidator = orderUpdateRequestValidator;
     private readonly IValidator<OrderItemUpdateRequest> _orderItemUpdateRequestValidator = orderItemUpdateRequestValidator;
     private readonly UsersMicroserviceClient _usersMicroserviceClient = usersMicroserviceClient;
+    private readonly ProductsMicroserviceClient _productsMicroserviceClient = productsMicroserviceClient;
     private readonly IMapper _mapper = mapper;
     private readonly IOrdersRepository _ordersRepository = ordersRepository;
 
@@ -48,6 +50,9 @@ public class OrdersService(IOrdersRepository ordersRepository,
                 string errors = string.Join(", ", orderItemAddRequestValidationResult.Errors.Select(temp => temp.ErrorMessage));
                 throw new ArgumentException(errors);
             }
+
+            ProductDTO? product = await _productsMicroserviceClient.GetProductByProductID(orderItemAddRequest.ProductID) ??
+                throw new ArgumentException("Invalid Product ID");
         }
 
         UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderAddRequest.UserID) ??
@@ -92,6 +97,9 @@ public class OrdersService(IOrdersRepository ordersRepository,
                 string errors = string.Join(", ", orderItemUpdateRequestValidationResult.Errors.Select(temp => temp.ErrorMessage));
                 throw new ArgumentException(errors);
             }
+
+            ProductDTO? product = await _productsMicroserviceClient.GetProductByProductID(orderItemUpdateRequest.ProductID) ??
+                throw new ArgumentException("Invalid Product ID");
         }
 
         UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderUpdateRequest.UserID) ??

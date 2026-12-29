@@ -40,6 +40,12 @@ builder.Services.AddHttpClient<UsersMicroserviceClient>(httpClient =>
         new Uri($"http://{builder.Configuration["UsersMicroserviceUrl"]}:{builder.Configuration["UsersMicroservicePort"]}");
 });
 
+builder.Services.AddHttpClient<ProductsMicroserviceClient>(httpClient =>
+{
+    httpClient.BaseAddress =
+        new Uri($"http://{builder.Configuration["ProductsMicroserviceUrl"]}:{builder.Configuration["ProductsMicroservicePort"]}");
+});
+
 var app = builder.Build();
 
 app.UseCustomExceptionHandler();
