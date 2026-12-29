@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using eCommerce.Core.DTO;
 using eCommerce.Core.DTOs;
 using eCommerce.Core.Entities;
 using eCommerce.Core.RepositoryContracts;
@@ -35,5 +36,11 @@ internal class UsersService(IUsersRepository usersRepository, IMapper mapper) : 
         return addedUser != null ?
             _mapper.Map<AuthenticationResponse>(user) with { Success = true, Token = "Token" } :
             null;
+    }
+
+    public async Task<UserDTO> GetUserByUserID(Guid userID)
+    {
+        ApplicationUser? user = await _usersRepository.GetUserByUserID(userID);
+        return _mapper.Map<UserDTO>(user);
     }
 }

@@ -27,6 +27,9 @@ RUN dotnet publish "./OrdersMicroservice.API.csproj" -c $BUILD_CONFIGURATION -o 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+ENV MONGODB_DATABASE=OrdersDatabase
 ENV MONGODB_HOST=localhost
 ENV MONGODB_PORT=27017
+ENV UsersMicroserviceUrl=localhost
+ENV UsersMicroservicePort=9090
 ENTRYPOINT ["dotnet", "OrdersMicroservice.API.dll"]

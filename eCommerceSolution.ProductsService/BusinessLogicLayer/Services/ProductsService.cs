@@ -9,131 +9,115 @@ using System.Linq.Expressions;
 
 namespace eCommerce.BusinessLogicLayer.Services;
 
-public class ProductsService : IProductsService
+public class ProductsService(IValidator<ProductAddRequest> productAddRequestValidator,
+    IValidator<ProductUpdateRequest> productUpdateRequestValidator,
+    IMapper mapper,
+    IProductsRepository productsRepository) : IProductsService
 {
-  private readonly IValidator<ProductAddRequest> _productAddRequestValidator;
-  private readonly IValidator<ProductUpdateRequest> _productUpdateRequestValidator;
-  private readonly IMapper _mapper;
-  private readonly IProductsRepository _productsRepository;
+    private readonly IValidator<ProductAddRequest> _productAddRequestValidator = productAddRequestValidator;
+    private readonly IValidator<ProductUpdateRequest> _productUpdateRequestValidator = productUpdateRequestValidator;
+    private readonly IMapper _mapper = mapper;
+    private readonly IProductsRepository _productsRepository = productsRepository;
 
 
-  public ProductsService(IValidator<ProductAddRequest> productAddRequestValidator, IValidator<ProductUpdateRequest> productUpdateRequestValidator, IMapper mapper, IProductsRepository productsRepository)
-  {
-    _productAddRequestValidator = productAddRequestValidator;
-    _productUpdateRequestValidator = productUpdateRequestValidator;
-    _mapper = mapper;
-    _productsRepository = productsRepository;
-  }
-
-
-  public async Task<ProductResponse?> AddProduct(ProductAddRequest productAddRequest)
-  {
-    if (productAddRequest == null)
+    public async Task<ProductResponse?> AddProduct(ProductAddRequest productAddRequest)
     {
-      throw new ArgumentNullException(nameof(productAddRequest));
-    }
+        ArgumentNullException.ThrowIfNull(productAddRequest);
 
-    //Validate the product using Fluent Validation
-    ValidationResult validationResult = await _productAddRequestValidator.ValidateAsync(productAddRequest);
+        ValidationResult validationResult = await _productAddRequestValidator.ValidateAsync(productAddRequest);
 
-    // Check the validation result
-    if (!validationResult.IsValid)
-    {
-      string errors = string.Join(", ", validationResult.Errors.Select(temp => temp.ErrorMessage)); //Error1, Error2, ...
-      throw new ArgumentException(errors);
-    }
+        if (!validationResult.IsValid)
+        {
+            string errors = string.Join(", ", validationResult.Errors.Select(temp => temp.ErrorMessage)); //Error1, Error2, ...
+            throw new ArgumentException(errors);
+        }
 
 
-    //Attempt to add product
-    Product productInput = _mapper.Map<Product>(productAddRequest); //Map productAddRequest into 'Product' type (it invokes ProductAddRequestToProductMappingProfile)
-    Product? addedProduct = await _productsRepository.AddProduct(productInput);
+        Product productInput = _mapper.Map<Product>(productAddRequest); //Map productAddRequest into 'Product' type (it invokes ProductAddRequestToProductMappingProfile)
+        Product? addedProduct = await _productsRepository.AddProduct(productInput);
 
-    if (addedProduct == null)
-    {
-      return null;
-    }
+        if (addedProduct == null)
+        {
+            return null;
+        }
 
-    ProductResponse addedProductResponse = _mapper.Map<ProductResponse>(addedProduct); //Map addedProduct into 'ProductRepsonse' type (it invokes ProductToProductResponseMappingProfile)
+        ProductResponse addedProductResponse = _mapper.Map<ProductResponse>(addedProduct); //Map addedProduct into 'ProductRepsonse' type (it invokes ProductToProductResponseMappingProfile)
 
-    return addedProductResponse;
-  }
-
-
-  public async Task<bool> DeleteProduct(Guid productID)
-  {
-    Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductID == productID);
-
-    if (existingProduct == null)
-    {
-      return false;
-    }
-
-    //Attempt to delete product
-    bool isDeleted = await _productsRepository.DeleteProduct(productID);
-    return isDeleted;
-  }
-
-
-  public async Task<ProductResponse?> GetProductByCondition(Expression<Func<Product, bool>> conditionExpression)
-  {
-    Product? product = await _productsRepository.GetProductByCondition(conditionExpression);
-    if (product == null)
-    {
-      return null;
-    }
-
-    ProductResponse productResponse = _mapper.Map<ProductResponse>(product); //Invokes ProductToProductResponseMappingProfile
-    return productResponse;
-  }
-
-
-  public async Task<List<ProductResponse?>> GetProducts()
-  {
-    IEnumerable<Product?> products = await _productsRepository.GetProducts();
-    
-
-    IEnumerable<ProductResponse?> productResponses = _mapper.Map<IEnumerable<ProductResponse>>(products); //Invokes ProductToProductResponseMappingProfile
-    return productResponses.ToList();
-  }
-
-
-  public async Task<List<ProductResponse?>> GetProductsByCondition(Expression<Func<Product, bool>> conditionExpression)
-  {
-    IEnumerable<Product?> products = await _productsRepository.GetProductsByCondition(conditionExpression);
-
-    IEnumerable<ProductResponse?> productResponses = _mapper.Map<IEnumerable<ProductResponse>>(products); //Invokes ProductToProductResponseMappingProfile
-    return productResponses.ToList();
-  }
-
-
-  public async Task<ProductResponse?> UpdateProduct(ProductUpdateRequest productUpdateRequest)
-  {
-    Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductID == productUpdateRequest.ProductID);
-
-    if(existingProduct == null)
-    {
-      throw new ArgumentException("Invalid Product ID");
+        return addedProductResponse;
     }
 
 
-    //Validate the product using Fluent Validation
-    ValidationResult validationResult = await _productUpdateRequestValidator.ValidateAsync(productUpdateRequest);
-
-    // Check the validation result
-    if (!validationResult.IsValid)
+    public async Task<bool> DeleteProduct(Guid productID)
     {
-      string errors = string.Join(", ", validationResult.Errors.Select(temp => temp.ErrorMessage)); //Error1, Error2, ...
-      throw new ArgumentException(errors);
+        Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductID == productID);
+
+        if (existingProduct == null)
+        {
+            return false;
+        }
+
+        bool isDeleted = await _productsRepository.DeleteProduct(productID);
+        return isDeleted;
     }
 
 
-    //Map from ProductUpdateRequest to Product type
-    Product product = _mapper.Map<Product>(productUpdateRequest); //Invokes ProductUpdateRequestToProductMappingProfile
+    public async Task<ProductResponse?> GetProductByCondition(Expression<Func<Product, bool>> conditionExpression)
+    {
+        Product? product = await _productsRepository.GetProductByCondition(conditionExpression);
+        if (product == null)
+        {
+            return null;
+        }
 
-    Product? updatedProduct = await _productsRepository.UpdateProduct(product);
+        ProductResponse productResponse = _mapper.Map<ProductResponse>(product);
+        return productResponse;
+    }
 
-    ProductResponse? updatedProductResponse = _mapper.Map<ProductResponse>(updatedProduct);
 
-    return updatedProductResponse;
-  }
+    public async Task<List<ProductResponse?>> GetProducts()
+    {
+        IEnumerable<Product?> products = await _productsRepository.GetProducts();
+
+
+        IEnumerable<ProductResponse?> productResponses = _mapper.Map<IEnumerable<ProductResponse>>(products);
+        return [.. productResponses];
+    }
+
+
+    public async Task<List<ProductResponse?>> GetProductsByCondition(Expression<Func<Product, bool>> conditionExpression)
+    {
+        IEnumerable<Product?> products = await _productsRepository.GetProductsByCondition(conditionExpression);
+
+        IEnumerable<ProductResponse?> productResponses = _mapper.Map<IEnumerable<ProductResponse>>(products);
+        return [.. productResponses];
+    }
+
+
+    public async Task<ProductResponse?> UpdateProduct(ProductUpdateRequest productUpdateRequest)
+    {
+        Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductID == productUpdateRequest.ProductID);
+
+        if (existingProduct == null)
+        {
+            throw new ArgumentException("Invalid Product ID");
+        }
+
+
+        ValidationResult validationResult = await _productUpdateRequestValidator.ValidateAsync(productUpdateRequest);
+
+        if (!validationResult.IsValid)
+        {
+            string errors = string.Join(", ", validationResult.Errors.Select(temp => temp.ErrorMessage));
+            throw new ArgumentException(errors);
+        }
+
+
+        Product product = _mapper.Map<Product>(productUpdateRequest);
+
+        Product? updatedProduct = await _productsRepository.UpdateProduct(product);
+
+        ProductResponse? updatedProductResponse = _mapper.Map<ProductResponse>(updatedProduct);
+
+        return updatedProductResponse;
+    }
 }

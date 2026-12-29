@@ -29,4 +29,6 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 ENV MYSQL_HOST=localhost
 ENV MYSQL_PASSWORD=admin
+ENV MYSQL_USER=root
+ENV MYSQL_DATABASE=ecommerceproductsdatabase
 ENTRYPOINT ["dotnet", "ProductsService.API.dll"]

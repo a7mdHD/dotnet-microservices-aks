@@ -22,7 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IMongoDatabase>(provider =>
         {
             IMongoClient mongoClient = provider.GetRequiredService<IMongoClient>();
-            return mongoClient.GetDatabase("OrdersDatabase");
+            return mongoClient.GetDatabase(Environment.GetEnvironmentVariable("MONGODB_DATABASE"));
         });
 
         services.AddScoped<IOrdersRepository, OrdersRepository>();

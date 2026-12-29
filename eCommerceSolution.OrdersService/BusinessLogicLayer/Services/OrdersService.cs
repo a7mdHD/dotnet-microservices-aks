@@ -1,5 +1,6 @@
 using AutoMapper;
 using eCommerce.OrdersMicroservice.BusinessLogicLayer.DTO;
+using eCommerce.OrdersMicroservice.BusinessLogicLayer.HttpClients;
 using eCommerce.OrdersMicroservice.BusinessLogicLayer.ServiceContracts;
 using eCommerce.OrdersMicroservice.DataAccessLayer.Entities;
 using eCommerce.OrdersMicroservice.DataAccessLayer.RepositoryContracts;
@@ -14,12 +15,14 @@ public class OrdersService(IOrdersRepository ordersRepository,
     IValidator<OrderAddRequest> orderAddRequestValidator,
     IValidator<OrderItemAddRequest> orderItemAddRequestValidator,
     IValidator<OrderUpdateRequest> orderUpdateRequestValidator,
-    IValidator<OrderItemUpdateRequest> orderItemUpdateRequestValidator) : IOrdersService
+    IValidator<OrderItemUpdateRequest> orderItemUpdateRequestValidator,
+    UsersMicroserviceClient usersMicroserviceClient) : IOrdersService
 {
     private readonly IValidator<OrderAddRequest> _orderAddRequestValidator = orderAddRequestValidator;
     private readonly IValidator<OrderItemAddRequest> _orderItemAddRequestValidator = orderItemAddRequestValidator;
     private readonly IValidator<OrderUpdateRequest> _orderUpdateRequestValidator = orderUpdateRequestValidator;
     private readonly IValidator<OrderItemUpdateRequest> _orderItemUpdateRequestValidator = orderItemUpdateRequestValidator;
+    private readonly UsersMicroserviceClient _usersMicroserviceClient = usersMicroserviceClient;
     private readonly IMapper _mapper = mapper;
     private readonly IOrdersRepository _ordersRepository = ordersRepository;
 
@@ -47,8 +50,8 @@ public class OrdersService(IOrdersRepository ordersRepository,
             }
         }
 
-        //TO DO: Add logic for checking if UserID exists in Users microservice
-
+        UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderAddRequest.UserID) ??
+            throw new ArgumentException("Invalid User ID");
 
         Order orderInput = _mapper.Map<Order>(orderAddRequest);
 
@@ -91,7 +94,8 @@ public class OrdersService(IOrdersRepository ordersRepository,
             }
         }
 
-        //TO DO: Add logic for checking if UserID exists in Users microservice
+        UserDTO? user = await _usersMicroserviceClient.GetUserByUserID(orderUpdateRequest.UserID) ??
+            throw new ArgumentException("Invalid User ID");
 
 
         Order orderInput = _mapper.Map<Order>(orderUpdateRequest);
@@ -145,7 +149,7 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
 
         IEnumerable<OrderResponse?> orderResponses = _mapper.Map<IEnumerable<OrderResponse>>(orders);
-        return orderResponses.ToList();
+        return [.. orderResponses];
     }
 
 
@@ -155,7 +159,7 @@ public class OrdersService(IOrdersRepository ordersRepository,
 
 
         IEnumerable<OrderResponse?> orderResponses = _mapper.Map<IEnumerable<OrderResponse>>(orders);
-        return orderResponses.ToList();
+        return [.. orderResponses];
     }
 
     private static void CalculateOrderTotals(Order orderInput)

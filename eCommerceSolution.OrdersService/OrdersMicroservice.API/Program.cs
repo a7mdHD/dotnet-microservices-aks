@@ -1,6 +1,7 @@
 using eCommerce.OrderMicroservice.API.Middleware;
 using eCommerce.OrderMicroservice.BusinessLogicLayer;
 using eCommerce.OrderMicroservice.DataAccessLayer;
+using eCommerce.OrdersMicroservice.BusinessLogicLayer.HttpClients;
 using FluentValidation.AspNetCore;
 using Microsoft.OpenApi;
 
@@ -32,6 +33,12 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddControllers();
+
+builder.Services.AddHttpClient<UsersMicroserviceClient>(httpClient =>
+{
+    httpClient.BaseAddress = 
+        new Uri($"http://{builder.Configuration["UsersMicroserviceUrl"]}:{builder.Configuration["UsersMicroservicePort"]}");
+});
 
 var app = builder.Build();
 
