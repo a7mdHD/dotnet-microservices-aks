@@ -11,7 +11,9 @@
         "UsersMicroserviceUrl": "localhost",
         "UsersMicroservicePort": "9090",
         "ProductsMicroserviceUrl": "localhost",
-        "ProductsMicroservicePort": "8080"
+        "ProductsMicroservicePort": "8080",
+        "REDIS_HOST": "redis",
+        "REDIS_PORT": "6379"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5119",
@@ -28,7 +30,9 @@
         "UsersMicroserviceUrl": "localhost",
         "UsersMicroservicePort": "9090",
         "ProductsMicroserviceUrl": "localhost",
-        "ProductsMicroservicePort": "8080"
+        "ProductsMicroservicePort": "8080",
+        "REDIS_HOST": "redis",
+        "REDIS_PORT": "6379"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:7143;http://localhost:5119",
@@ -47,7 +51,9 @@
         "UsersMicroserviceUrl": "localhost",
         "UsersMicroservicePort": "9090",
         "ProductsMicroserviceUrl": "localhost",
-        "ProductsMicroservicePort": "8080"
+        "ProductsMicroservicePort": "8080",
+        "REDIS_HOST": "redis",
+        "REDIS_PORT": "6379"
       },
       "publishAllPorts": true,
       "useSSL": true

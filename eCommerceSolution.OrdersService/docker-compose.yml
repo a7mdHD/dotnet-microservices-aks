@@ -12,6 +12,8 @@ services:
          - UsersMicroservicePort=9090
          - ProductsMicroserviceUrl=products-microservice
          - ProductsMicroservicePort=8080
+         - REDIS_HOST=redis-container
+         - REDIS_PORT=6379
     ports:
       - "5119:8080"
     networks:
@@ -93,6 +95,15 @@ services:
     networks:
       - users-postgres-network
 
+
+  redis-container:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - D:/Courses/Microservices/dotnet-microservices-aks/redis-cache:/data
+    networks:
+      - ecommerce-network
 
 networks:
   orders-mongodb-network:

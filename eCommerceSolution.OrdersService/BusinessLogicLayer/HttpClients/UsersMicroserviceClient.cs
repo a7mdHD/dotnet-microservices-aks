@@ -1,20 +1,34 @@
 ﻿using eCommerce.OrdersMicroservice.BusinessLogicLayer.DTO;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 using System.Net;
+using System.Text.Json;
 
 namespace eCommerce.OrdersMicroservice.BusinessLogicLayer.HttpClients;
 
-public class UsersMicroserviceClient(HttpClient httpClient, ILogger<UsersMicroserviceClient> logger)
+public class UsersMicroserviceClient(HttpClient httpClient,
+    ILogger<UsersMicroserviceClient> logger,
+    IDistributedCache cache)
 {
     private readonly HttpClient _httpClient = httpClient;
     private readonly ILogger<UsersMicroserviceClient> _logger = logger;
+    private readonly IDistributedCache _cache = cache;
 
     public async Task<UserDTO?> GetUserByUserID(Guid userID)
     {
         try
         {
+            string caheKey = $"user_{userID}";
+
+            string? cachedUser = await _cache.GetStringAsync(caheKey);
+
+            if (!string.IsNullOrEmpty(cachedUser))
+            {
+                return JsonSerializer.Deserialize<UserDTO>(cachedUser);
+            }
+
             HttpResponseMessage response = await _httpClient.GetAsync($"/api/users/{userID}");
 
             if (!response.IsSuccessStatusCode)
@@ -33,8 +47,18 @@ public class UsersMicroserviceClient(HttpClient httpClient, ILogger<UsersMicrose
                 }
             }
 
-
             UserDTO? user = await response.Content.ReadFromJsonAsync<UserDTO>();
+
+            if (user != null)
+            {
+                string serializedUser = JsonSerializer.Serialize(user);
+
+                var options = new DistributedCacheEntryOptions()
+                    .SetAbsoluteExpiration(TimeSpan.FromMinutes(5))
+                    .SetSlidingExpiration(TimeSpan.FromMinutes(1));
+
+                await _cache.SetStringAsync(caheKey, serializedUser, options);
+            }
 
             return user ?? throw new ArgumentException("Invalid User ID");
         }
