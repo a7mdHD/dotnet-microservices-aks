@@ -2,6 +2,7 @@ using eCommerce.OrderMicroservice.API.Middleware;
 using eCommerce.OrderMicroservice.BusinessLogicLayer;
 using eCommerce.OrderMicroservice.DataAccessLayer;
 using eCommerce.OrdersMicroservice.BusinessLogicLayer.HttpClients;
+using eCommerce.OrdersMicroservice.BusinessLogicLayer.Policies;
 using FluentValidation.AspNetCore;
 using Microsoft.OpenApi;
 
@@ -34,17 +35,22 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddControllers();
 
+builder.Services.AddScoped<IUsersMicroservicePolicies, UsersMicroservicePolicies>();
+builder.Services.AddScoped<IProductsMicroservicePolicies, ProductsMicroservicePolicies>();
+
 builder.Services.AddHttpClient<UsersMicroserviceClient>(httpClient =>
 {
-    httpClient.BaseAddress = 
+    httpClient.BaseAddress =
         new Uri($"http://{builder.Configuration["UsersMicroserviceUrl"]}:{builder.Configuration["UsersMicroservicePort"]}");
-});
+})
+.AddPolicyHandler(builder.Services.BuildServiceProvider().GetRequiredService<IUsersMicroservicePolicies>().GetCombinedPolicy());
 
 builder.Services.AddHttpClient<ProductsMicroserviceClient>(httpClient =>
 {
     httpClient.BaseAddress =
         new Uri($"http://{builder.Configuration["ProductsMicroserviceUrl"]}:{builder.Configuration["ProductsMicroservicePort"]}");
-});
+})
+.AddPolicyHandler(builder.Services.BuildServiceProvider().GetRequiredService<IProductsMicroservicePolicies>().GetCombinedPolicy());
 
 var app = builder.Build();
 
