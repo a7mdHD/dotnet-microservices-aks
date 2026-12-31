@@ -68,8 +68,6 @@ app.UseSwaggerUI(c =>
 
 app.UseCors();
 
-app.UseHttpsRedirection();
-
 app.UseAuthentication();
 app.UseAuthorization();
 

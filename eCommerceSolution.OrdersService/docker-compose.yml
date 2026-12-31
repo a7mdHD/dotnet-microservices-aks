@@ -8,9 +8,9 @@ services:
          - MONGODB_HOST=mongodb-container
          - MONGODB_PORT=27017
          - MONGODB_DATABASE=OrdersDatabase
-         - UsersMicroserviceUrl=users-microservice
-         - UsersMicroservicePort=9090
-         - ProductsMicroserviceUrl=products-microservice
+         - UsersMicroserviceUrl=apigateway-container
+         - UsersMicroservicePort=8080
+         - ProductsMicroserviceUrl=apigateway-container
          - ProductsMicroservicePort=8080
          - REDIS_HOST=redis-container
          - REDIS_PORT=6379
@@ -104,6 +104,20 @@ services:
       - D:/Courses/Microservices/dotnet-microservices-aks/redis-cache:/data
     networks:
       - ecommerce-network
+
+  apigateway-container:
+    image: apigateway:1.0
+    build:
+      context: .
+      dockerfile: ApiGateway/Dockerfile
+    ports:
+      - "4000:8080"
+    networks:
+      - ecommerce-network
+    depends_on:
+      - ordersmicroservice.api
+      - products-microservice
+      - users-microservice
 
 networks:
   orders-mongodb-network:
